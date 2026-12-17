@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 import { mongoliaOutline } from './mongoliaOutline.js'
-import { tours as defaultTours, faqs as defaultFaqs, defaultSiteText } from './content.js'
+import { tours as defaultTours, faqs as defaultFaqs, defaultSiteText, galleryPhotos } from './content.js'
 import { supabase, loadSiteContent } from './lib/supabase.js'
 
 
@@ -16,7 +16,8 @@ function Icon({ name }) {
     menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
     search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
-    list: <><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></>
+    list: <><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></>,
+    chevron: <><path d="m6 9 6 6 6-6"/></>
   }
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>
 }
@@ -368,7 +369,23 @@ function RouteMap({ route }) {
   )
 }
 
-function Header() {
+// A top-level menu item whose related content drops down on hover or keyboard focus.
+function NavMenu({ label, href, more, wide, alignRight, children }) {
+  // Clicking inside the panel moves focus away so the panel closes after a choice.
+  const close = () => document.activeElement instanceof HTMLElement && document.activeElement.blur()
+  return (
+    <div className="nav-item">
+      <a className="nav-link magnetic" href={href} aria-haspopup="true">{label}<Icon name="chevron"/></a>
+      <div className={`nav-panel ${wide ? 'wide' : ''} ${alignRight ? 'align-right' : ''}`} onClick={close}>
+        {children}
+        <a className="nav-panel-more" href={href}>{more} <Icon name="arrow"/></a>
+      </div>
+    </div>
+  )
+}
+
+function Header({ text, tours, galleryStops, faqs, onOpenTour, onOpenPhoto }) {
+  const promises = text.intro_promise.split('·').map((item) => item.trim()).filter(Boolean)
   return (
     <header className="header">
       <a className="brand" href="#" aria-label="Gobi and Beyond home">
@@ -379,11 +396,45 @@ function Header() {
       </a>
       <nav className="nav">
         <a className="nav-link active magnetic" href="#">Home</a>
-        <a className="nav-link magnetic" href="#tours">Tours</a>
-        <a className="nav-link magnetic" href="#gallery">Gallery</a>
-        <a className="nav-link magnetic" href="#destinations">Destinations</a>
-        <a className="nav-link magnetic" href="#story">Our Story</a>
-        <a className="nav-link magnetic" href="#faq">FAQ</a>
+        <NavMenu label="Tours" href="#tours" more="See all tours" wide>
+          <p className="nav-panel-kicker">Our journeys</p>
+          {tours.map((tour) => (
+            <button key={tour.slug} type="button" className="nav-row" onClick={() => onOpenTour(tour)}>
+              <img src={tour.image} alt="" loading="lazy"/>
+              <span><strong>{tour.title}</strong><small>{tour.duration} · From {tour.price}</small></span>
+            </button>
+          ))}
+        </NavMenu>
+        <NavMenu label="Gallery" href="#gallery" more="Open the gallery" wide>
+          <p className="nav-panel-kicker">{text.gallery_kicker}</p>
+          <div className="nav-thumbs">
+            {galleryStops.slice(0, 6).map((stop) => (
+              <button key={stop.id || stop.day} type="button" onClick={() => onOpenPhoto(galleryStops, stop)} aria-label={`View image: ${stop.imageAlt}`}>
+                <img src={stop.image} alt="" loading="lazy"/>
+              </button>
+            ))}
+          </div>
+        </NavMenu>
+        <NavMenu label="Destinations" href="#destinations" more="Explore destinations" wide>
+          <p className="nav-panel-kicker">{text.dest_kicker}</p>
+          {[1, 2, 3].map((n) => (
+            <a key={n} className="nav-row" href="#destinations">
+              {text[`dest_${n}_image`] && <img src={text[`dest_${n}_image`]} alt="" loading="lazy"/>}
+              <span><strong>{text[`dest_${n}_title`]}</strong><small>{text[`dest_${n}_text`]}</small></span>
+            </a>
+          ))}
+        </NavMenu>
+        <NavMenu label="Our Story" href="#story" more="Read our story" alignRight>
+          <p className="nav-panel-kicker">{text.intro_kicker}</p>
+          <p className="nav-panel-text">{text.intro_heading} <em>{text.intro_heading_em}</em> {text.intro_heading_end}</p>
+          <ul className="nav-promises">{promises.map((item) => <li key={item}>{item}</li>)}</ul>
+        </NavMenu>
+        <NavMenu label="FAQ" href="#faq" more="All questions" alignRight>
+          <p className="nav-panel-kicker">{text.faq_kicker}</p>
+          <ul className="nav-questions">
+            {faqs.slice(0, 5).map((faq) => <li key={faq.id || faq.question}><a href="#faq">{faq.question}</a></li>)}
+          </ul>
+        </NavMenu>
       </nav>
       <a className="plan-button magnetic" href="#book">Book your tour <Icon name="arrow"/></a>
       <button className="menu-button" aria-label="Open menu"><Icon name="menu"/></button>
@@ -604,7 +655,7 @@ function App() {
   }
 
   const galleryTour = tours.find((tour) => tour.slug === text.gallery_tour) || tours[0]
-  const galleryStops = (galleryTour?.itinerary || []).filter((stop) => stop.image)
+  const galleryStops = [...(galleryTour?.itinerary || []).filter((stop) => stop.image), ...galleryPhotos]
   const shownTour = detailTour || tours[0]
   const shownPhotos = (shownTour?.itinerary || []).filter((stop) => stop.image)
   const promises = text.intro_promise.split('·').map((item) => item.trim()).filter(Boolean)
@@ -634,7 +685,7 @@ function App() {
 
   return (
     <>
-      <Header />
+      <Header text={text} tours={tours} galleryStops={galleryStops} faqs={faqs} onOpenTour={setDetailTour} onOpenPhoto={openPhoto}/>
       <main>
         <section className="hero">
           <div className="hero-shade"/>

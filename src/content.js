@@ -8,7 +8,7 @@ export const gobiItinerary = [
     image: '/ulaanbaatar-downtown.jpg',
     imageAlt: 'Downtown Ulaanbaatar',
     photoCredit: 'Zazaa Mongolia',
-    photoCreditUrl: 'https://commons.wikimedia.org/wiki/User:Zazaa_Mongolia',
+    photoCreditUrl: 'https://commons.wikimedia.org/wiki/File:UB_downtown.jpg',
     photoLicense: 'CC BY-SA 4.0',
     photoLicenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
   },
@@ -239,7 +239,7 @@ export const tours = [
     duration: '11 days',
     category: 'Nature',
     price: '$1,220',
-    image: '/khuvsgul-lake.png',
+    image: '/khuvsgul-lake.jpg',
     eyebrow: '11-day small-group journey',
     intro: 'A loop through northern and central Mongolia: monasteries and volcanoes on the way north, three unhurried days at Lake Khuvsgul, then hot springs and the old capital on the way back.',
     photoAlt: 'The clear blue water and forested shore of Lake Khuvsgul',
@@ -255,13 +255,53 @@ export const tours = [
     duration: '6 days',
     category: 'Nomadic culture',
     price: '$980',
-    image: '/central-mongolia-river.png',
+    image: '/central-mongolia-river.jpg',
     eyebrow: '6-day small-group journey',
     intro: 'A relaxed loop west of the capital: wild horses at Hustai, dunes and camels at Elsen Tasarkhai, the old capital at Kharkhorin, and two days with a herding family in the Orkhon Valley.',
     photoAlt: 'A river winding through the green steppe of central Mongolia',
     itineraryHeading: 'Six days in the Mongolian heartland',
     routeMap: 'central',
     itinerary: centralItinerary
+  }
+]
+
+// Our own photos from past journeys, shown in the gallery after the tour stops.
+export const galleryPhotos = [
+  {
+    id: 'guest-stone-arch',
+    day: 'From our travellers',
+    location: 'Mongolia',
+    title: 'Through the stone arch',
+    galleryCaption: 'A natural rock arch frames the evening light on one of our journeys.',
+    image: '/stone-arch.jpg',
+    imageAlt: 'A traveller standing beneath a large natural rock arch at sunset'
+  },
+  {
+    id: 'guest-larch-valley',
+    day: 'From our travellers',
+    location: 'Mongolian countryside',
+    title: 'Larch forests and open valleys',
+    galleryCaption: 'Larch-covered hillsides and rocky outcrops above the valleys where we ride with local herders.',
+    image: '/larch-valley.jpg',
+    imageAlt: 'A green hillside dotted with larch trees and rocky outcrops'
+  },
+  {
+    id: 'guest-erdene-zuu',
+    day: 'From our travellers',
+    location: 'Kharkhorin & Erdene Zuu',
+    title: 'The temples of Erdene Zuu',
+    galleryCaption: 'Green-tiled roofs and painted walls on one of the monastery’s historic temples.',
+    image: '/erdene-zuu-temple.jpg',
+    imageAlt: 'A temple at Erdene Zuu Monastery with a green-tiled roof under a cloudy sky'
+  },
+  {
+    id: 'guest-herding-family-lamb',
+    day: 'From our travellers',
+    location: 'With a herding family',
+    title: 'A lamb from the herd',
+    galleryCaption: 'Guests get to know the family’s animals during a stay in a herder’s home.',
+    image: '/herding-family-lamb.jpg',
+    imageAlt: 'A fluffy black-and-white lamb held in a traveller’s arms'
   }
 ]
 
@@ -312,7 +352,7 @@ export const siteTextFields = [
   { section: 'Чиглэлүүд', key: 'dest_2_image', label: '2 — зураг', value: '/erdene-zuu.jpg' },
   { section: 'Чиглэлүүд', key: 'dest_3_title', label: '3 — нэр', value: 'Lake Khuvsgul' },
   { section: 'Чиглэлүүд', key: 'dest_3_text', label: '3 — тайлбар', value: 'Clear blue water at the edge of the taiga' },
-  { section: 'Чиглэлүүд', key: 'dest_3_image', label: '3 — зураг', value: '/khuvsgul-lake.png' },
+  { section: 'Чиглэлүүд', key: 'dest_3_image', label: '3 — зураг', value: '/khuvsgul-lake.jpg' },
   { section: 'Захиалга', key: 'booking_kicker', label: 'Жижиг гарчиг', value: 'Book your tour' },
   { section: 'Захиалга', key: 'booking_title', label: 'Гарчиг', value: 'Tell us about' },
   { section: 'Захиалга', key: 'booking_title_em', label: 'Гарчиг — онцолсон хэсэг', value: 'your journey' },
