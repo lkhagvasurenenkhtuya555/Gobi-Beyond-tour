@@ -1,0 +1,14 @@
+# Dependencies (reinstalled with npm install)
+node_modules/
+
+# Build output (recreated with npm run build)
+dist/
+
+# Local-only settings and secrets. Never put a Supabase service_role key in .env.
+.env.local
+.env.*.local
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.log
