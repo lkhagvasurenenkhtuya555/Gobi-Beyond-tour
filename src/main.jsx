@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './styles.css'
 import { mongoliaOutline } from './mongoliaOutline.js'
 import { tours as defaultTours, faqs as defaultFaqs, defaultSiteText, galleryPhotos } from './content.js'
@@ -275,7 +275,7 @@ function RouteMap({ route }) {
     <section className="route-map" ref={ref} aria-labelledby="route-map-title">
       <div className="route-map-copy">
         <p className="dialog-eyebrow">The route</p>
-        <h3 id="route-map-title">{route.title}</h3>
+        <h2 id="route-map-title">{route.title}</h2>
         <p>{route.copy}</p>
         <ul className="route-legend">
           {route.legend.map((item) => (
@@ -384,28 +384,40 @@ function NavMenu({ label, href, more, wide, alignRight, children }) {
   )
 }
 
-function Header({ text, tours, galleryStops, faqs, onOpenTour, onOpenPhoto }) {
+// Each tour has its own page, so search engines can index it and people can share the link.
+export const tourPath = (slug) => `/tours/${slug}/`
+const slugFromPath = (path) => (path || '').match(/^\/tours\/([^/]+)\/?$/)?.[1] || null
+
+// `home` is '' on the homepage and '/' elsewhere, so section links (#tours…) lead back to the homepage.
+function Header({ text, tours, galleryStops, faqs, onOpenPhoto, home = '' }) {
   const promises = text.intro_promise.split('·').map((item) => item.trim()).filter(Boolean)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
-    <header className="header">
-      <a className="brand" href="#" aria-label="Gobi and Beyond home">
+    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
+      <a className="brand" href="/" aria-label="Gobi and Beyond home">
         <span className="brand-emblem">
           <img src="/gobi-beyond-logo-transparent.png" alt=""/>
         </span>
         <span className="brand-copy"><strong>Gobi &amp; Beyond</strong><small>MONGOLIAN TOURS</small></span>
       </a>
       <nav className="nav">
-        <a className="nav-link active magnetic" href="#">Home</a>
-        <NavMenu label="Tours" href="#tours" more="See all tours" wide>
+        <a className={`nav-link magnetic ${home ? '' : 'active'}`} href="/">Home</a>
+        <NavMenu label="Tours" href={`${home}#tours`} more="See all tours" wide>
           <p className="nav-panel-kicker">Our journeys</p>
           {tours.map((tour) => (
-            <button key={tour.slug} type="button" className="nav-row" onClick={() => onOpenTour(tour)}>
+            <a key={tour.slug} className="nav-row" href={tourPath(tour.slug)}>
               <img src={tour.image} alt="" loading="lazy"/>
               <span><strong>{tour.title}</strong><small>{tour.duration} · From {tour.price}</small></span>
-            </button>
+            </a>
           ))}
         </NavMenu>
-        <NavMenu label="Gallery" href="#gallery" more="Open the gallery" wide>
+        <NavMenu label="Gallery" href={`${home}#gallery`} more="Open the gallery" wide>
           <p className="nav-panel-kicker">{text.gallery_kicker}</p>
           <div className="nav-thumbs">
             {galleryStops.slice(0, 6).map((stop) => (
@@ -415,24 +427,24 @@ function Header({ text, tours, galleryStops, faqs, onOpenTour, onOpenPhoto }) {
             ))}
           </div>
         </NavMenu>
-        <NavMenu label="Destinations" href="#destinations" more="Explore destinations" wide>
+        <NavMenu label="Destinations" href={`${home}#destinations`} more="Explore destinations" wide>
           <p className="nav-panel-kicker">{text.dest_kicker}</p>
           {[1, 2, 3].map((n) => (
-            <a key={n} className="nav-row" href="#destinations">
+            <a key={n} className="nav-row" href={`${home}#destinations`}>
               {text[`dest_${n}_image`] && <img src={text[`dest_${n}_image`]} alt="" loading="lazy"/>}
               <span><strong>{text[`dest_${n}_title`]}</strong><small>{text[`dest_${n}_text`]}</small></span>
             </a>
           ))}
         </NavMenu>
-        <NavMenu label="Our Story" href="#story" more="Read our story" alignRight>
+        <NavMenu label="Our Story" href={`${home}#story`} more="Read our story" alignRight>
           <p className="nav-panel-kicker">{text.intro_kicker}</p>
           <p className="nav-panel-text">{text.intro_heading} <em>{text.intro_heading_em}</em> {text.intro_heading_end}</p>
           <ul className="nav-promises">{promises.map((item) => <li key={item}>{item}</li>)}</ul>
         </NavMenu>
-        <NavMenu label="FAQ" href="#faq" more="All questions" alignRight>
+        <NavMenu label="FAQ" href={`${home}#faq`} more="All questions" alignRight>
           <p className="nav-panel-kicker">{text.faq_kicker}</p>
           <ul className="nav-questions">
-            {faqs.slice(0, 5).map((faq) => <li key={faq.id || faq.question}><a href="#faq">{faq.question}</a></li>)}
+            {faqs.slice(0, 5).map((faq) => <li key={faq.id || faq.question}><a href={`${home}#faq`}>{faq.question}</a></li>)}
           </ul>
         </NavMenu>
       </nav>
@@ -442,7 +454,7 @@ function Header({ text, tours, galleryStops, faqs, onOpenTour, onOpenPhoto }) {
   )
 }
 
-function Footer({ text }) {
+function Footer({ text, home = '' }) {
   const promises = text.intro_promise.split('·').map((item) => item.trim()).filter(Boolean)
   return (
     <footer className="footer">
@@ -454,11 +466,11 @@ function Footer({ text }) {
         </div>
         <nav className="footer-links" aria-label="Footer">
           <h3>Explore</h3>
-          <a href="#tours">Tours</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#destinations">Destinations</a>
-          <a href="#story">Our Story</a>
-          <a href="#faq">FAQ</a>
+          <a href={`${home}#tours`}>Tours</a>
+          <a href={`${home}#gallery`}>Gallery</a>
+          <a href={`${home}#destinations`}>Destinations</a>
+          <a href={`${home}#story`}>Our Story</a>
+          <a href={`${home}#faq`}>FAQ</a>
         </nav>
         <div className="footer-plan">
           <h3>{text.footer_plan_title}</h3>
@@ -469,7 +481,7 @@ function Footer({ text }) {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Gobi &amp; Beyond · Mongolian Tours</span>
+        <span suppressHydrationWarning>© {new Date().getFullYear()} Gobi &amp; Beyond · Mongolian Tours</span>
         <span>{promises.join(' · ')}</span>
       </div>
     </footer>
@@ -489,26 +501,43 @@ function PhotoCredit({ credit, creditUrl, license, licenseUrl, note }) {
 
 const emptyBooking = { name: '', email: '', tour: '', travel_date: '', travelers: '2', message: '' }
 
-function BookingSection({ text, tours }) {
-  const [form, setForm] = useState(emptyBooking)
+function BookingSection({ text, tours, initialTour = '' }) {
+  const [form, setForm] = useState(() => ({ ...emptyBooking, tour: initialTour }))
   const [status, setStatus] = useState('idle')
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
 
+  // Read after mount, so the prerendered HTML and the first client render match.
+  const [paymentResult, setPaymentResult] = useState(null)
+  const [errorText, setErrorText] = useState('')
+  const deposit = Number(text.deposit_per_traveller_mnt) || 0
+  const travellerCount = Math.max(1, Number(form.travelers) || 1)
+  const formatMnt = (amount) => `₮${amount.toLocaleString('en-US')}`
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const result = url.searchParams.get('payment')
+    if (!result) return
+    setPaymentResult(result)
+    url.searchParams.delete('payment')
+    window.history.replaceState(null, '', url)
+  }, [])
+
   const submit = async (event) => {
     event.preventDefault()
-    if (!supabase) { setStatus('error'); return }
+    if (!supabase) { setErrorText(''); setStatus('error'); return }
     setStatus('sending')
-    const { error } = await supabase.from('inquiries').insert({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      tour: form.tour,
-      travel_date: form.travel_date.trim(),
-      travelers: form.travelers ? Number(form.travelers) : null,
-      message: form.message.trim()
+    setPaymentResult(null)
+    const { data, error } = await supabase.functions.invoke('byl-checkout', {
+      body: { ...form, travelers: travellerCount }
     })
-    if (error) { setStatus('error'); return }
-    setStatus('sent')
-    setForm(emptyBooking)
+    if (error || !data?.url) {
+      let message = ''
+      try { message = (await error?.context?.json())?.error || '' } catch { /* keep the generic message */ }
+      setErrorText(message)
+      setStatus('error')
+      return
+    }
+    window.location.assign(data.url)
   }
 
   return (
@@ -525,27 +554,35 @@ function BookingSection({ text, tours }) {
             </ul>
           )}
         </div>
-        {status === 'sent' ? (
+        {paymentResult === 'success' ? (
           <div className="booking-done" role="status">
-            <strong>Thank you — your request is on its way.</strong>
-            <p>We’ll reply by email within one working day.</p>
-            <button type="button" onClick={() => setStatus('idle')}>Send another request</button>
+            <strong>Thank you — your deposit has been received.</strong>
+            <p>A receipt is on its way to your email, and we’ll be in touch within one working day to finalise your trip.</p>
+            <button type="button" onClick={() => setPaymentResult(null)}>Book another tour</button>
           </div>
         ) : (
-          <form className="booking-form" onSubmit={submit}>
-            <label>Your name<input required maxLength={120} value={form.name} onChange={update('name')} autoComplete="name"/></label>
-            <label>Email<input required type="email" maxLength={200} value={form.email} onChange={update('email')} autoComplete="email"/></label>
-            <label className="wide">Tour
-              <select value={form.tour} onChange={update('tour')}>
-                <option value="">Not sure yet</option>
-                {tours.map((tour) => <option key={tour.slug}>{tour.title}</option>)}
+          <form className="booking-form" onSubmit={submit} aria-label="Book a tour">
+            {paymentResult === 'cancel' && <p className="booking-error wide" role="status">The payment was cancelled, so nothing was charged. You can try again whenever you’re ready.</p>}
+            <label htmlFor="book-name">Your name<input id="book-name" name="name" required maxLength={120} value={form.name} onChange={update('name')} autoComplete="name"/></label>
+            <label htmlFor="book-email">Email<input id="book-email" name="email" required type="email" maxLength={200} value={form.email} onChange={update('email')} autoComplete="email"/></label>
+            <label className="wide" htmlFor="book-tour">Tour
+              <select id="book-tour" name="tour" required value={form.tour} onChange={update('tour')}>
+                <option value="" disabled>Choose a tour</option>
+                {tours.map((tour) => <option key={tour.slug} value={tour.title}>{tour.title}</option>)}
               </select>
             </label>
-            <label>Preferred dates<input maxLength={60} placeholder="e.g. mid-July 2027" value={form.travel_date} onChange={update('travel_date')}/></label>
-            <label>Travellers<input type="number" min="1" max="50" value={form.travelers} onChange={update('travelers')}/></label>
-            <label className="wide">Message<textarea rows="4" maxLength={3000} placeholder="Anything we should know — interests, pace, special requests…" value={form.message} onChange={update('message')}/></label>
-            {status === 'error' && <p className="booking-error wide" role="alert">Sorry, the request could not be sent. Please try again in a moment.</p>}
-            <button className="wide" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Book your tour'} <Icon name="arrow"/></button>
+            <label htmlFor="book-dates">Preferred dates<input id="book-dates" name="travel_date" maxLength={60} placeholder="e.g. mid-July 2027" value={form.travel_date} onChange={update('travel_date')}/></label>
+            <label htmlFor="book-travellers">Travellers<input id="book-travellers" name="travelers" required type="number" inputMode="numeric" min="1" max="50" value={form.travelers} onChange={update('travelers')} aria-describedby={deposit > 0 ? 'book-deposit' : undefined}/></label>
+            <label className="wide" htmlFor="book-message">Message<textarea id="book-message" name="message" rows="4" maxLength={3000} placeholder="Anything we should know — interests, pace, special requests…" value={form.message} onChange={update('message')}/></label>
+            {deposit > 0 && (
+              <div className="booking-deposit wide" id="book-deposit" aria-live="polite">
+                <span>Deposit to confirm your place</span>
+                <strong>{formatMnt(deposit * travellerCount)}</strong>
+                <small>{formatMnt(deposit)} × {travellerCount} {travellerCount === 1 ? 'traveller' : 'travellers'} · the rest is paid before departure. You’ll pay on BYL’s secure payment page.</small>
+              </div>
+            )}
+            {status === 'error' && <p className="booking-error wide" role="alert">{errorText || 'Sorry, the payment page could not be opened. Please try again in a moment.'}</p>}
+            <button className="wide" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Opening secure payment…' : 'Pay deposit & book'} <Icon name="arrow"/></button>
           </form>
         )}
       </div>
@@ -553,10 +590,14 @@ function BookingSection({ text, tours }) {
   )
 }
 
-function App() {
-  const [content, setContent] = useState({ tours: defaultTours, faqs: defaultFaqs, siteText: defaultSiteText })
+// `path` is passed when prerendering; in the browser it comes from the address bar.
+export function App({ initialContent, path }) {
+  const [content, setContent] = useState(() => initialContent || { tours: defaultTours, faqs: defaultFaqs, siteText: defaultSiteText })
+  const [contentReady, setContentReady] = useState(false)
   const { tours, faqs } = content
   const text = { ...defaultSiteText, ...content.siteText }
+  const pageSlug = slugFromPath(path ?? (typeof window !== 'undefined' ? window.location.pathname : '/'))
+  const pageTour = pageSlug ? tours.find((tour) => tour.slug === pageSlug) : null
 
   const [query, setQuery] = useState('')
   const [duration, setDuration] = useState('all')
@@ -565,14 +606,19 @@ function App() {
   const [travelMonth, setTravelMonth] = useState('any')
   const [groupSize, setGroupSize] = useState('any')
   const [view, setView] = useState('grid')
-  const [detailTour, setDetailTour] = useState(null)
   const [lightbox, setLightbox] = useState(null)
-  const dialogRef = useRef(null)
-  const detailsOpen = Boolean(detailTour)
 
   useEffect(() => {
-    loadSiteContent().then((loaded) => { if (loaded && loaded.tours.length) setContent(loaded) }).catch(() => {})
+    loadSiteContent()
+      .then((loaded) => { if (loaded && loaded.tours.length) setContent(loaded) })
+      .catch(() => {})
+      .finally(() => setContentReady(true))
   }, [])
+
+  // Tour pages added after the last build are rendered here in the browser, so set their title too.
+  useEffect(() => {
+    if (pageTour) document.title = `${pageTour.title} — ${pageTour.duration} Mongolia tour | Gobi & Beyond`
+  }, [pageTour?.slug])
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -603,13 +649,6 @@ function App() {
 
     return () => cleanups.forEach((cleanup) => cleanup())
   }, [])
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (detailsOpen && !dialog.open) dialog.showModal()
-    if (!detailsOpen && dialog.open) dialog.close()
-  }, [detailsOpen])
 
   const openPhoto = (list, stop) => setLightbox({ list, index: list.indexOf(stop) })
   const showSiblingPhoto = (step) => {
@@ -656,8 +695,6 @@ function App() {
 
   const galleryTour = tours.find((tour) => tour.slug === text.gallery_tour) || tours[0]
   const galleryStops = [...(galleryTour?.itinerary || []).filter((stop) => stop.image), ...galleryPhotos]
-  const shownTour = detailTour || tours[0]
-  const shownPhotos = (shownTour?.itinerary || []).filter((stop) => stop.image)
   const promises = text.intro_promise.split('·').map((item) => item.trim()).filter(Boolean)
   const faqGroups = faqs.reduce((groups, faq) => {
     const key = faq.category || 'General'
@@ -671,11 +708,15 @@ function App() {
       <button className="photo-lightbox-nav prev" type="button" aria-label="Previous photo" onClick={(event) => { event.stopPropagation(); showSiblingPhoto(-1) }}><Icon name="arrow"/></button>
       <figure className="photo-lightbox-stage" onClick={(event) => event.stopPropagation()}>
         <img className="photo-lightbox-backdrop" src={activePhoto.image} alt="" aria-hidden="true"/>
-        <img key={activePhoto.image} className="photo-lightbox-main" src={activePhoto.image} alt={activePhoto.imageAlt}/>
+        <picture key={activePhoto.image}>
+          {activePhoto.imageMobile && <source media="(max-width: 560px) and (orientation: portrait)" srcSet={activePhoto.imageMobile}/>}
+          <img className="photo-lightbox-main" src={activePhoto.image} alt={activePhoto.imageAlt}/>
+        </picture>
         <figcaption>
           <span>{activePhoto.day} · {activePhoto.location}</span>
           <strong>{activePhoto.title}</strong>
           <p>{activePhoto.galleryCaption || activePhoto.description}</p>
+          <PhotoCredit credit={activePhoto.photoCredit} creditUrl={activePhoto.photoCreditUrl} license={activePhoto.photoLicense} licenseUrl={activePhoto.photoLicenseUrl} note="cropped for display"/>
         </figcaption>
       </figure>
       <button className="photo-lightbox-nav next" type="button" aria-label="Next photo" onClick={(event) => { event.stopPropagation(); showSiblingPhoto(1) }}><Icon name="arrow"/></button>
@@ -685,7 +726,10 @@ function App() {
 
   return (
     <>
-      <Header text={text} tours={tours} galleryStops={galleryStops} faqs={faqs} onOpenTour={setDetailTour} onOpenPhoto={openPhoto}/>
+      <Header text={text} tours={tours} galleryStops={galleryStops} faqs={faqs} onOpenPhoto={openPhoto} home={pageSlug ? '/' : ''}/>
+      {pageSlug ? (
+        <TourPage tour={pageTour} tours={tours} text={text} ready={contentReady} onOpenPhoto={openPhoto}/>
+      ) : (
       <main>
         <section className="hero">
           <div className="hero-shade"/>
@@ -703,7 +747,8 @@ function App() {
         <section className="intro" id="story">
           <div className="intro-inner">
             <p className="section-kicker">{text.intro_kicker}</p>
-            <h2>{text.intro_heading} <em>{text.intro_heading_em}</em> {text.intro_heading_end}</h2>
+            {/* A statement, not a section title, so it is a paragraph rather than an h2. */}
+            <p className="intro-statement">{text.intro_heading} <em>{text.intro_heading_em}</em> {text.intro_heading_end}</p>
             <p className="intro-promise">
               {promises.map((item, index) => <React.Fragment key={item}>{index > 0 && <span>·</span>}{item}</React.Fragment>)}
             </p>
@@ -715,7 +760,7 @@ function App() {
             <div className="catalog-toolbar">
               <label className="catalog-search">
                 <Icon name="search"/>
-                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tours, destinations..." aria-label="Search tours and destinations"/>
+                <input type="search" name="q" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tours, destinations..." aria-label="Search tours and destinations"/>
               </label>
               <div className="view-toggle" aria-label="Tour view">
                 <button className={view === 'grid' ? 'selected' : ''} onClick={() => setView('grid')} aria-label="Grid view"><Icon name="grid"/></button>
@@ -728,20 +773,20 @@ function App() {
                 <div className="filter-heading"><h3>Filter tours</h3><button onClick={resetFilters}>Reset</button></div>
                 <div className="filter-group">
                   <label htmlFor="filter-duration">Duration</label>
-                  <select id="filter-duration" value={duration} onChange={(event) => setDuration(event.target.value)}>
+                  <select id="filter-duration" name="duration" value={duration} onChange={(event) => setDuration(event.target.value)}>
                     <option value="all">Any length</option><option value="short">1–3 days</option><option value="medium">4–7 days</option><option value="long">8+ days</option>
                   </select>
                 </div>
                 <div className="filter-group">
                   <label htmlFor="filter-destination">Destination</label>
-                  <select id="filter-destination" value={destination} onChange={(event) => setDestination(event.target.value)}>
+                  <select id="filter-destination" name="destination" value={destination} onChange={(event) => setDestination(event.target.value)}>
                     <option value="all">All destinations</option>
                     {regions.map((region) => <option key={region}>{region}</option>)}
                   </select>
                 </div>
                 <div className="filter-group">
                   <label htmlFor="filter-type">Tour type / Region</label>
-                  <select id="filter-type" value={tourType} onChange={(event) => setTourType(event.target.value)}>
+                  <select id="filter-type" name="type" value={tourType} onChange={(event) => setTourType(event.target.value)}>
                     <option value="all">All tour types</option><option>Gobi</option><option>Central Mongolia</option><option>Khuvsgul</option><option>Horse trekking</option><option>Nomadic culture</option><option>Winter tour</option><option>Family tour</option><option>Buddhist tour</option><option>Christianity tour</option>
                   </select>
                 </div>
@@ -749,13 +794,13 @@ function App() {
                   <summary>More filters</summary>
                   <div className="filter-group">
                     <label htmlFor="filter-month">Travel month</label>
-                    <select id="filter-month" value={travelMonth} onChange={(event) => setTravelMonth(event.target.value)}>
+                    <select id="filter-month" name="month" value={travelMonth} onChange={(event) => setTravelMonth(event.target.value)}>
                       <option value="any">Any month</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option>
                     </select>
                   </div>
                   <div className="filter-group">
                     <label htmlFor="filter-group-size">Group size</label>
-                    <select id="filter-group-size" value={groupSize} onChange={(event) => setGroupSize(event.target.value)}>
+                    <select id="filter-group-size" name="group_size" value={groupSize} onChange={(event) => setGroupSize(event.target.value)}>
                       <option value="any">Any group size</option><option>1 traveler</option><option>2–4 travelers</option><option>5–8 travelers</option><option>9+ travelers</option>
                     </select>
                   </div>
@@ -771,20 +816,20 @@ function App() {
                   <div className={`tour-grid ${view === 'list' ? 'list-view' : ''}`}>
                     {filteredTours.map((tour) => (
                       <article className="tour-card" key={tour.slug}>
-                        <div className="tour-image">
-                          <img src={tour.image} alt={tour.title} loading="lazy"/>
+                        <a className="tour-image" href={tourPath(tour.slug)} tabIndex={-1} aria-hidden="true">
+                          <img src={tour.image} alt="" loading="lazy"/>
                           <span>{tour.region}</span>
                           <span className="tour-duration">{tour.duration}</span>
-                        </div>
+                        </a>
                         <div className="tour-body">
-                          <h3>{tour.title}</h3>
+                          <h3><a href={tourPath(tour.slug)}>{tour.title}</a></h3>
                           <p>{tour.description}</p>
                           <PhotoCredit credit={tour.imageCredit} creditUrl={tour.imageCreditUrl} license={tour.imageLicense} licenseUrl={tour.imageLicenseUrl} note="cropped"/>
                           <div className="tour-meta">
                             <span><Icon name="clock"/>{tour.duration}</span>
                             <span><Icon name="users"/>Small group</span>
                           </div>
-                          <div className="tour-footer"><span>From</span><strong>{tour.price}</strong><button onClick={() => setDetailTour(tour)} aria-label={`View ${tour.duration} itinerary for ${tour.title}`}><Icon name="arrow"/></button></div>
+                          <div className="tour-footer"><span>From</span><strong>{tour.price}</strong><a className="tour-go" href={tourPath(tour.slug)} aria-label={`View ${tour.duration} itinerary for ${tour.title}`}><Icon name="arrow"/></a></div>
                         </div>
                       </article>
                     ))}
@@ -805,20 +850,33 @@ function App() {
               </div>
               <div className="gallery-grid">
                 {galleryStops.map((stop) => (
-                  <article className="gallery-card" key={stop.id || stop.day}>
-                    <button className="gallery-image" type="button" onClick={() => openPhoto(galleryStops, stop)} aria-label={`View image: ${stop.imageAlt}`}>
-                      <img src={stop.image} alt={stop.imageAlt} loading="lazy"/>
-                      <span>{stop.day}</span>
-                    </button>
-                    <div className="gallery-card-copy">
-                      <p className="gallery-location">{stop.location}</p>
-                      <h3>{stop.title}</h3>
-                      <p>{stop.galleryCaption}</p>
-                      <PhotoCredit credit={stop.photoCredit} creditUrl={stop.photoCreditUrl} license={stop.photoLicense} licenseUrl={stop.photoLicenseUrl} note="cropped for display"/>
-                    </div>
-                  </article>
+                  <button className="gallery-tile" type="button" key={stop.id || stop.day} onClick={() => openPhoto(galleryStops, stop)} aria-label={`View image: ${stop.imageAlt}`}>
+                    <picture>
+                      {stop.imageMobile && <source media="(max-width: 560px)" srcSet={stop.imageMobile}/>}
+                      <img src={stop.image} alt={stop.imageAlt} loading="lazy" decoding="async"/>
+                    </picture>
+                    <span className="gallery-chip">{stop.day}</span>
+                    <span className="gallery-tile-copy">
+                      <span className="gallery-location">{stop.location}</span>
+                      <strong>{stop.title}</strong>
+                      {stop.galleryCaption && <span className="gallery-caption">{stop.galleryCaption}</span>}
+                    </span>
+                  </button>
                 ))}
               </div>
+              {galleryStops.some((stop) => stop.photoCredit) && (
+                <details className="gallery-credits">
+                  <summary>Photo credits</summary>
+                  <ul>
+                    {galleryStops.filter((stop) => stop.photoCredit).map((stop) => (
+                      <li key={stop.id || stop.day}>
+                        <span>{stop.location}</span>
+                        <PhotoCredit credit={stop.photoCredit} creditUrl={stop.photoCreditUrl} license={stop.photoLicense} licenseUrl={stop.photoLicenseUrl} note="cropped for display"/>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </div>
           </section>
         )}
@@ -852,10 +910,7 @@ function App() {
                 <div className="faq-group" key={category}>
                   <h3>{category}</h3>
                   {items.map((faq, index) => (
-                    <details className="faq-item" key={faq.id || faq.question} open={groupIndex === 0 && index === 0}>
-                      <summary>{faq.question}</summary>
-                      <p>{faq.answer}</p>
-                    </details>
+                    <FaqItem key={faq.id || faq.question} faq={faq} defaultOpen={groupIndex === 0 && index === 0}/>
                   ))}
                 </div>
               ))}
@@ -863,61 +918,122 @@ function App() {
           </section>
         )}
       </main>
-      <Footer text={text}/>
-      {shownTour && (
-        <dialog ref={dialogRef} className="tour-dialog" aria-labelledby="tour-dialog-title" onClose={() => setDetailTour(null)}>
-          <div className="dialog-top">
-            <div>
-              {shownTour.eyebrow && <p className="dialog-eyebrow">{shownTour.eyebrow}</p>}
-              <h2 id="tour-dialog-title">{shownTour.title}</h2>
-              <p>{shownTour.intro || shownTour.description}</p>
-            </div>
-            <button className="dialog-close" onClick={() => setDetailTour(null)} aria-label="Close itinerary">×</button>
-          </div>
-          <figure className="dialog-photo">
-            <img src={shownTour.image} alt={shownTour.photoAlt || shownTour.title}/>
-            {shownTour.imageCredit && (
-              <figcaption>
-                Photo: {shownTour.imageCreditUrl ? <a href={shownTour.imageCreditUrl} target="_blank" rel="noreferrer">{shownTour.imageCredit}</a> : shownTour.imageCredit}
-                {shownTour.imageLicense && <>{' · '}<a href={shownTour.imageLicenseUrl} target="_blank" rel="noreferrer">{shownTour.imageLicense}</a></>}
-                {' · cropped'}
-              </figcaption>
-            )}
-          </figure>
-          {shownTour.routeMap && routeMaps[shownTour.routeMap] && <RouteMap key={shownTour.slug} route={routeMaps[shownTour.routeMap]}/>}
-          <div className="dialog-content">
-            <div className="itinerary-list">
-              <div className="itinerary-heading"><p className="dialog-eyebrow">A suggested route</p><h3>{shownTour.itineraryHeading || 'Day by day'}</h3></div>
-              {shownTour.itinerary.map((stop) => (
-                <article className={`itinerary-day ${stop.image ? '' : 'no-photo'}`} key={stop.id || stop.day}>
-                  {stop.image && (
-                    <button className="itinerary-photo" type="button" onClick={() => openPhoto(shownPhotos, stop)} aria-label={`View image: ${stop.imageAlt}`}>
-                      <img src={stop.image} alt={stop.imageAlt} loading="lazy"/>
-                    </button>
-                  )}
-                  <div className="itinerary-copy">
-                    <span>{stop.day} · {stop.location}</span>
-                    <h4>{stop.title}</h4>
-                    <p>{stop.description}</p>
-                    <PhotoCredit credit={stop.photoCredit} creditUrl={stop.photoCreditUrl} license={stop.photoLicense} licenseUrl={stop.photoLicenseUrl} note="cropped for display"/>
-                  </div>
-                </article>
-              ))}
-              <p className="itinerary-note">Sample itinerary. The final route may vary with season and local conditions.</p>
-            </div>
-            <aside className="dialog-summary">
-              <span>Duration</span><strong>{shownTour.duration}</strong>
-              <span>Starting from</span><strong>{shownTour.price}</strong>
-              <span>Travel style</span><strong>Small group</strong>
-              <a className="dialog-book" href="#book" onClick={() => setDetailTour(null)}>Book this tour</a>
-            </aside>
-          </div>
-          {detailsOpen && lightboxView}
-        </dialog>
       )}
-      {!detailsOpen && lightboxView}
+      <Footer text={text} home={pageSlug ? '/' : ''}/>
+      {lightboxView}
     </>
   )
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+// One FAQ entry. The answer is always in the HTML (for search engines and in-page search); CSS hides it when closed.
+function FaqItem({ faq, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen)
+  const id = `faq-${String(faq.id || faq.question).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`
+  return (
+    <div className={`faq-item ${open ? 'open' : ''}`}>
+      <h4 className="faq-question">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)}>{faq.question}</button>
+      </h4>
+      <div className="faq-answer" id={id}><p>{faq.answer}</p></div>
+    </div>
+  )
+}
+
+// A tour's own page: /tours/<slug>/
+function TourPage({ tour, tours, text, ready, onOpenPhoto }) {
+  if (!tour) {
+    return (
+      <main className="tour-page tour-missing">
+        {ready ? (
+          <>
+            <h1>Tour not found</h1>
+            <p>This tour may have been renamed or is no longer offered.</p>
+            <a className="dialog-book" href="/#tours">See all tours</a>
+          </>
+        ) : <p role="status">Loading tour…</p>}
+      </main>
+    )
+  }
+  const photos = (tour.itinerary || []).filter((stop) => stop.image)
+  const others = tours.filter((item) => item.slug !== tour.slug)
+  return (
+    <main className="tour-page">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><a href="/#tours">Tours</a><span aria-hidden="true">/</span><span aria-current="page">{tour.title}</span>
+      </nav>
+      <div className="dialog-top tour-page-top">
+        <div>
+          {tour.eyebrow && <p className="dialog-eyebrow">{tour.eyebrow}</p>}
+          <h1>{tour.title}</h1>
+          <p>{tour.intro || tour.description}</p>
+        </div>
+      </div>
+      <figure className="dialog-photo">
+        <img src={tour.image} alt={tour.photoAlt || tour.title} fetchPriority="high"/>
+        {tour.imageCredit && (
+          <figcaption>
+            Photo: {tour.imageCreditUrl ? <a href={tour.imageCreditUrl} target="_blank" rel="noreferrer">{tour.imageCredit}</a> : tour.imageCredit}
+            {tour.imageLicense && <>{' · '}<a href={tour.imageLicenseUrl} target="_blank" rel="noreferrer">{tour.imageLicense}</a></>}
+            {' · cropped'}
+          </figcaption>
+        )}
+      </figure>
+      {tour.routeMap && routeMaps[tour.routeMap] && <RouteMap key={tour.slug} route={routeMaps[tour.routeMap]}/>}
+      <div className="dialog-content">
+        <div className="itinerary-list">
+          <div className="itinerary-heading"><p className="dialog-eyebrow">A suggested route</p><h2>{tour.itineraryHeading || 'Day by day'}</h2></div>
+          {tour.itinerary.map((stop) => (
+            <article className={`itinerary-day ${stop.image ? '' : 'no-photo'}`} key={stop.id || stop.day}>
+              {stop.image && (
+                <button className="itinerary-photo" type="button" onClick={() => onOpenPhoto(photos, stop)} aria-label={`View image: ${stop.imageAlt}`}>
+                  <img src={stop.image} alt={stop.imageAlt} loading="lazy"/>
+                </button>
+              )}
+              <div className="itinerary-copy">
+                <span>{stop.day} · {stop.location}</span>
+                <h3>{stop.title}</h3>
+                <p>{stop.description}</p>
+                <PhotoCredit credit={stop.photoCredit} creditUrl={stop.photoCreditUrl} license={stop.photoLicense} licenseUrl={stop.photoLicenseUrl} note="cropped for display"/>
+              </div>
+            </article>
+          ))}
+          <p className="itinerary-note">Sample itinerary. The final route may vary with season and local conditions.</p>
+        </div>
+        <aside className="dialog-summary">
+          <span>Duration</span><strong>{tour.duration}</strong>
+          <span>Starting from</span><strong>{tour.price}</strong>
+          <span>Travel style</span><strong>Small group</strong>
+          <a className="dialog-book" href="#book">Book this tour</a>
+        </aside>
+      </div>
+      {others.length > 0 && (
+        <section className="tour-others" aria-labelledby="tour-others-title">
+          <h2 id="tour-others-title">More journeys in Mongolia</h2>
+          <div className="tour-others-grid">
+            {others.map((item) => (
+              <a key={item.slug} className="nav-row" href={tourPath(item.slug)}>
+                <img src={item.image} alt="" loading="lazy"/>
+                <span><strong>{item.title}</strong><small>{item.duration} · From {item.price}</small></span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <BookingSection key={tour.slug} text={text} tours={tours} initialTour={tour.title}/>
+    </main>
+  )
+}
+
+// In the browser: take over the prerendered HTML (see scripts/prerender.mjs), or render from scratch in dev
+// and for tour pages added after the last build. On the server this file is only imported for <App/>.
+if (typeof document !== 'undefined') {
+  const root = document.getElementById('root')
+  const dataNode = document.getElementById('site-content')
+  const data = dataNode ? JSON.parse(dataNode.textContent) : null
+  const samePage = data && data.path.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '')
+  if (samePage && root.hasChildNodes()) hydrateRoot(root, <App initialContent={data.content} path={data.path}/>)
+  else {
+    root.replaceChildren()
+    createRoot(root).render(<App initialContent={data?.content}/>)
+  }
+}

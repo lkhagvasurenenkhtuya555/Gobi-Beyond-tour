@@ -5,6 +5,7 @@ import { supabase, IMAGE_BUCKET } from '../lib/supabase.js'
 import { siteTextFields } from '../content.js'
 
 const statusLabels = { new: 'Шинэ', contacted: 'Холбогдсон', booked: 'Захиалсан', closed: 'Хаасан' }
+const paymentLabels = { pending: 'Төлбөр хүлээгдэж буй', paid: 'Төлсөн', expired: 'Хугацаа дууссан' }
 const routeMapLabels = { '': 'Байхгүй', gobi: 'Говь', khuvsgul: 'Хөвсгөл', central: 'Төв Монгол' }
 
 const slugify = (text) => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
@@ -126,7 +127,7 @@ function InquiriesPanel({ notify, onCountChange }) {
       <header className="panel-head">
         <div>
           <h1>Захиалгын хүсэлтүүд</h1>
-          <p className="muted">Сайтын "Book your tour" формоос ирсэн хүсэлтүүд.</p>
+          <p className="muted">Сайтын "Book your tour" формоос ирсэн захиалгууд. BYL-ээр урьдчилгаа төлөгдмөгц "Төлсөн" болно.</p>
         </div>
         <button className="button secondary" onClick={load}>Шинэчлэх</button>
       </header>
@@ -155,6 +156,10 @@ function InquiriesPanel({ notify, onCountChange }) {
               <div><dt>Хугацаа</dt><dd>{item.travel_date || '—'}</dd></div>
               <div><dt>Хүний тоо</dt><dd>{item.travelers ?? '—'}</dd></div>
               <div><dt>Ирсэн</dt><dd>{formatDate(item.created_at)}</dd></div>
+              {item.payment_status && item.payment_status !== 'none' && (
+                <div><dt>Урьдчилгаа</dt><dd className={`payment-${item.payment_status}`}>{paymentLabels[item.payment_status] || item.payment_status}{item.amount_mnt ? ` · ₮${item.amount_mnt.toLocaleString('en-US')}` : ''}{item.paid_at ? ` · ${formatDate(item.paid_at)}` : ''}</dd></div>
+              )}
+              {item.phone && <div><dt>Утас</dt><dd><a href={`tel:${item.phone}`}>{item.phone}</a></dd></div>}
             </dl>
             {item.message && <p className="inquiry-message">{item.message}</p>}
             <label className="field wide">

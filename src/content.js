@@ -4,7 +4,7 @@ export const gobiItinerary = [
     location: 'Ulaanbaatar',
     title: 'Welcome to Mongolia',
     description: 'Meet your local team in the capital, settle in, and enjoy time to rest or explore the city before the overland journey begins.',
-    galleryCaption: 'A gentle introduction to the capital before setting out across the countryside.',
+    galleryCaption: 'Glass towers and old monasteries side by side: a day to settle into the capital before heading south into the Gobi.',
     image: '/ulaanbaatar-downtown.jpg',
     imageAlt: 'Downtown Ulaanbaatar',
     photoCredit: 'Zazaa Mongolia',
@@ -17,7 +17,7 @@ export const gobiItinerary = [
     location: 'Tsagaan Suvarga',
     title: 'The White Stupa cliffs',
     description: 'Walk among Tsagaan Suvarga’s layered limestone formations, where wind and rain have shaped the escarpment into striking natural patterns.',
-    galleryCaption: 'Layered limestone ridges rise above the open Gobi terrain.',
+    galleryCaption: 'Wind and rain carved this pastel limestone escarpment, the White Stupa, out of the flat desert floor.',
     image: '/tsagaan-suvarga.jpg',
     imageAlt: 'The layered limestone cliffs of Tsagaan Suvarga',
     photoCredit: 'Ujin bold',
@@ -30,7 +30,7 @@ export const gobiItinerary = [
     location: 'Yolyn Am',
     title: 'Into Eagle Valley',
     description: 'Follow a quiet trail into the narrow gorge of Gurvan Saikhan National Park. Shaded rock walls and a small stream offer a cool contrast to the desert beyond.',
-    galleryCaption: 'A narrow, shaded gorge tucked into the Gurvan Saikhan mountains.',
+    galleryCaption: 'A cool, narrow gorge in the Gurvan Saikhan mountains, where shade and a trickling stream feel a world away from the desert outside.',
     image: '/yolyn-am.jpg',
     imageAlt: 'Rocky walls inside Yolyn Am gorge',
     photoCredit: 'Adagio',
@@ -43,7 +43,7 @@ export const gobiItinerary = [
     location: 'Khongoryn Els',
     title: 'Along the singing dunes',
     description: 'Spend time beside the great sand dunes, meet a camel-herding family, and choose a short camel ride or a walk for wide-open views.',
-    galleryCaption: 'Sand ridges and open sky define this remote stretch of the Gobi.',
+    galleryCaption: 'Dunes up to 300 metres high that hum when the wind moves the sand. Climb one at sunset for the widest view in the Gobi.',
     image: '/khongoryn-els.jpg',
     imageAlt: 'A hiker walking among the Khongoryn Els sand dunes',
     photoCredit: 'Sarah Lachise',
@@ -56,7 +56,7 @@ export const gobiItinerary = [
     location: 'Khavtsgait & Bayanzag',
     title: 'Rock art and red cliffs',
     description: 'See ancient petroglyphs on a short hillside walk at Khavtsgait, then continue to Bayanzag, where red sandstone bluffs frame a landscape known for dinosaur fossils.',
-    galleryCaption: 'Bayanzag’s red sandstone formations glow in the changing desert light.',
+    galleryCaption: 'Red sandstone that glows at sunset, and the place where explorers uncovered the first recognised dinosaur eggs in 1923.',
     image: '/bayanzag-flaming-cliffs.jpg',
     imageAlt: 'Red sandstone formations at Bayanzag, the Flaming Cliffs',
     photoCredit: 'Richard Mortel',
@@ -69,7 +69,7 @@ export const gobiItinerary = [
     location: 'Ongi Monastery',
     title: 'A riverside monastery',
     description: 'Explore the monastery remains beside the Ongi River, then visit the active temple and local museum to learn about the site’s place in Mongolian Buddhist life.',
-    galleryCaption: 'Historic monastery buildings sit beside the Ongi River.',
+    galleryCaption: 'The ruins of two monasteries face each other across the Ongi River, with a small working temple keeping their story alive.',
     image: '/ongii-monastery.jpg',
     imageAlt: 'The historic Ongi Monastery complex',
     photoCredit: 'Bernard Gagnon',
@@ -82,7 +82,7 @@ export const gobiItinerary = [
     location: 'Kharkhorin & Erdene Zuu',
     title: 'Echoes of an ancient capital',
     description: 'Discover Kharkhorin’s historic setting and visit Erdene Zuu Monastery, whose temples and collections offer a window into Mongolia’s Buddhist heritage.',
-    galleryCaption: 'Erdene Zuu preserves centuries of religious and cultural history.',
+    galleryCaption: 'Mongolia’s oldest surviving Buddhist monastery, founded in 1585 beside the ruins of Karakorum, the old imperial capital.',
     image: '/erdene-zuu.jpg',
     imageAlt: 'Erdene Zuu Monastery in Kharkhorin',
     photoCredit: 'Honza Soukup',
@@ -95,7 +95,7 @@ export const gobiItinerary = [
     location: 'Mongolian steppe',
     title: 'A final day with local hosts',
     description: 'Share a home-style meal with a horse-herding family, spend time with their horses, and take a guided ride across the steppe before returning to Ulaanbaatar.',
-    galleryCaption: 'Meet local hosts and experience Mongolia’s horse culture on the open steppe.',
+    galleryCaption: 'Our last day belongs to the horses: a home-cooked meal with a herding family, then a ride out across the open steppe.',
     image: '/hero-mongolia.jpg',
     imageAlt: 'A Mongolian horse herder riding across the steppe'
   }
@@ -266,42 +266,72 @@ export const tours = [
 ]
 
 // Our own photos from past journeys, shown in the gallery after the tour stops.
+// The last two fill the gallery's wide tiles, so they should be landscape photos.
 export const galleryPhotos = [
   {
+    id: 'guest-erdene-zuu',
+    day: 'Traveller photo',
+    location: 'Kharkhorin & Erdene Zuu',
+    title: 'On the temple steps',
+    galleryCaption: 'Our group under the green-tiled roofs of Erdene Zuu, in a monastery that has stood here since 1585.',
+    image: '/erdene-zuu-visit.jpg',
+    imageAlt: 'A group of travellers on the steps of a temple at Erdene Zuu Monastery'
+  },
+  {
+    id: 'guest-herding-family-lamb',
+    day: 'Traveller photo',
+    location: 'With a herding family',
+    title: 'The newest member of the herd',
+    galleryCaption: 'Spring lambs are part of family life in a herder’s home, and guests rarely leave without holding one.',
+    image: '/herding-family-lamb.jpg',
+    imageAlt: 'A fluffy black-and-white lamb held in a traveller’s arms'
+  },
+  {
     id: 'guest-stone-arch',
-    day: 'From our travellers',
+    day: 'Traveller photo',
     location: 'Mongolia',
-    title: 'Through the stone arch',
-    galleryCaption: 'A natural rock arch frames the evening light on one of our journeys.',
+    title: 'Golden hour through the arch',
+    galleryCaption: 'The low evening sun pours through a natural stone arch, the kind of unplanned stop that becomes the best photo of the trip.',
     image: '/stone-arch.jpg',
     imageAlt: 'A traveller standing beneath a large natural rock arch at sunset'
   },
   {
     id: 'guest-larch-valley',
-    day: 'From our travellers',
+    day: 'Traveller photo',
     location: 'Mongolian countryside',
-    title: 'Larch forests and open valleys',
-    galleryCaption: 'Larch-covered hillsides and rocky outcrops above the valleys where we ride with local herders.',
+    title: 'Where the forest meets the meadow',
+    galleryCaption: 'Larch woods climb the hillsides above wide grassy valleys, perfect country for a day in the saddle with local herders.',
     image: '/larch-valley.jpg',
     imageAlt: 'A green hillside dotted with larch trees and rocky outcrops'
   },
   {
-    id: 'guest-erdene-zuu',
-    day: 'From our travellers',
-    location: 'Kharkhorin & Erdene Zuu',
-    title: 'The temples of Erdene Zuu',
-    galleryCaption: 'Green-tiled roofs and painted walls on one of the monastery’s historic temples.',
-    image: '/erdene-zuu-temple.jpg',
-    imageAlt: 'A temple at Erdene Zuu Monastery with a green-tiled roof under a cloudy sky'
+    id: 'guest-khuvsgul-boat',
+    day: 'Traveller photo',
+    location: 'Lake Khuvsgul',
+    title: 'Out on the blue water',
+    galleryCaption: 'A speedboat cuts across the clear turquoise lake beneath the mountains, seen from the rocky shore.',
+    image: '/khuvsgul-boat-shore.jpg',
+    imageAlt: 'A small speedboat crossing turquoise Lake Khuvsgul, with mountains behind and lichen-covered rocks in the foreground'
   },
   {
-    id: 'guest-herding-family-lamb',
-    day: 'From our travellers',
-    location: 'With a herding family',
-    title: 'A lamb from the herd',
-    galleryCaption: 'Guests get to know the family’s animals during a stay in a herder’s home.',
-    image: '/herding-family-lamb.jpg',
-    imageAlt: 'A fluffy black-and-white lamb held in a traveller’s arms'
+    id: 'guest-khuvsgul-horse-riding',
+    day: 'Traveller photo',
+    location: 'Lake Khuvsgul',
+    title: 'Horse riding on the lakeshore',
+    galleryCaption: 'Travellers and a local horseman ride Mongolian horses along the pebble shore of Lake Khuvsgul under a wide northern sky.',
+    image: '/khuvsgul-lakeside-horse-riding.jpg',
+    imageMobile: '/khuvsgul-lakeside-horse-riding-mobile.jpg',
+    imageAlt: 'Three riders on Mongolian horses on the grassy shore of Lake Khuvsgul, with a boat on the water and clouds overhead'
+  },
+  {
+    id: 'guest-khuvsgul-saddled-horses',
+    day: 'Traveller photo',
+    location: 'Lake Khuvsgul',
+    title: 'Saddled and ready by the lake',
+    galleryCaption: 'Mongolian horses wait at the tethering line on the shore of Lake Khuvsgul, saddled for a ride through the meadows and larch forest.',
+    image: '/khuvsgul-saddled-horses-lakeshore.jpg',
+    imageMobile: '/khuvsgul-saddled-horses-lakeshore-mobile.jpg',
+    imageAlt: 'Saddled Mongolian horses tied along a rope line on the grassy shore of Lake Khuvsgul, with mountains and white clouds behind'
   }
 ]
 
@@ -357,6 +387,7 @@ export const siteTextFields = [
   { section: 'Захиалга', key: 'booking_title', label: 'Гарчиг', value: 'Tell us about' },
   { section: 'Захиалга', key: 'booking_title_em', label: 'Гарчиг — онцолсон хэсэг', value: 'your journey' },
   { section: 'Захиалга', key: 'booking_intro', label: 'Тайлбар', value: 'Choose a tour, share your dates and group size, and we’ll reply within one working day with availability and the next steps.', long: true },
+  { section: 'Захиалга', key: 'deposit_per_traveller_mnt', label: 'BYL урьдчилгаа, нэг хүнд (₮, зөвхөн тоо)', value: '300000' },
   { section: 'Захиалга', key: 'contact_email', label: 'Холбоо барих имэйл (хоосон бол харагдахгүй)', value: '' },
   { section: 'Захиалга', key: 'contact_phone', label: 'Утас / WhatsApp (хоосон бол харагдахгүй)', value: '' },
   { section: 'FAQ', key: 'faq_kicker', label: 'Жижиг гарчиг', value: 'Good to know' },

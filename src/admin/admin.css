@@ -165,3 +165,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .inquiry dl { grid-template-columns: 1fr 1fr; }
   .image-row { grid-template-columns: 1fr; }
 }
+
+.payment-paid { color: #2f7a4b; font-weight: 700; }
+.payment-pending { color: #9a6b12; font-weight: 600; }
+
